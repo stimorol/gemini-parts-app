@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gemini AI認證工作坊提示詞庫</title>
+    <!-- 引入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 引入 Google Fonts (Poppins & Noto Sans TC) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700&family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* 自訂樣式，讓複製按鈕點擊後有短暫的視覺回饋 */
+        .copied-feedback {
+            background-color: #22c55e !important; /* Green-500 */
+            color: white !important;
+        }
+        body {
+            font-family: 'Poppins', 'Noto Sans TC', sans-serif;
+            background-color: #f8f9fa; /* 使用稍淺的灰色背景 */
+        }
+        /* 移除按鈕的預設藍色輪廓，讓外觀更乾淨 */
+        .tab-button:focus, #search-bar:focus {
+            outline: none;
+            box-shadow: none;
+        }
+        /* 讓卡片在搜尋時隱藏或顯示更流暢 */
+        .prompt-card {
+            transition: all 0.3s ease;
+        }
+        
+        /* 表列卡片樣式 */
+        .prompt-list-item {
+            cursor: pointer;
+            transition: background-color 0.2s ease, box-shadow 0.2s ease;
+            position: relative; /* 新增：為絕對定位的標籤提供參考 */
+        }
+        .prompt-list-item:hover {
+            background-color: #ffffff;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        }
+        
+        /* 文字截斷 */
+        .line-clamp-2 {
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;  
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+    </style>
+</head>
+<body class="text-gray-800">
+
+    <div class="container mx-auto p-4 md:p-8">
+        <header class="text-center mb-8">
+            <h1 class="text-4xl font-bold text-gray-900">Gemini AI 認證工作坊提示詞庫</h1>
+            <p class="text-lg text-gray-600 mt-2">工作坊學員專屬，即刻提升您的 AI 應用力</p>
+        </header>
+
+        <!-- 學習階段選單 -->
+        <div id="stage-selector" class="flex justify-center mb-4 space-x-2 flex-wrap">
+            <button class="stage-button px-4 py-2 rounded-full font-semibold text-gray-700 bg-gray-200 hover:bg-gray-300 focus:outline-none transition-colors duration-200" data-stage="國小">國小</button>
+            <button class="stage-button px-4 py-2 rounded-full font-semibold text-gray-700 bg-gray-200 hover:bg-gray-300 focus:outline-none transition-colors duration-200" data-stage="國中">國中</button>
+            <button class="stage-button px-4 py-2 rounded-full font-semibold text-gray-700 bg-gray-200 hover:bg-gray-300 focus:outline-none transition-colors duration-200" data-stage="高中職">高中職</button>
+        </div>
+
+        <!-- 分頁標籤容器 -->
+        <div id="tabs-container" class="flex justify-center border-b border-gray-300 mb-6 flex-wrap">
+            <!-- 固定的兩個分頁 -->
+            <button class="tab-button py-2 px-4 font-semibold focus:outline-none transition-colors duration-200" data-tab="Gemini">Gemini</button>
+            <button class="tab-button py-2 px-4 font-semibold focus:outline-none transition-colors duration-200" data-tab="NotebookLM">NotebookLM</button>
+        </div>
+
+        <!-- 載入中提示 -->
+        <div id="loading" class="text-center py-10">
+            <p class="text-xl text-gray-500">正在從 Google Sheets 讀取資料中，請稍候...</p>
+        </div>
+
+        <!-- 錯誤訊息提示 -->
+        <div id="error-message" class="hidden bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded-lg relative my-4" role="alert">
+            <strong class="font-bold">發生錯誤！</strong>
+            <span class="block sm:inline" id="error-text"></span>
+        </div>
+        
+        <main id="content-area">
+            <!-- 認證工作坊使用 -->
+            <section id="workshop-section" class="mb-10">
+                <h2 class="text-2xl font-semibold mb-4 text-gray-800 border-b-2 border-blue-500 pb-2">認證工作坊使用</h2>
+                <div id="workshop-list" class="flex flex-col gap-3">
+                    <!-- 認證卡片將插入於此 -->
+                </div>
+                <p id="workshop-empty" class="hidden text-center text-gray-500 py-4">此分類沒有提示詞。</p>
+            </section>
+
+            <!-- 其他參考用 -->
+            <section id="reference-section">
+                <h2 class="text-2xl font-semibold mb-4 text-gray-800 border-b-2 border-gray-400 pb-2">其他參考用</h2>
+                
+                <!-- 搜尋欄 (已移動到此處) -->
+                <div class="mb-4">
+                    <input type="search" id="search-bar" placeholder="搜尋「其他參考用」的提示詞 (可搜用途或內容)..." class="w-full p-3 text-base rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-shadow">
+                </div>
+                
+                <div id="reference-list" class="flex flex-col gap-3">
+                    <!-- 參考卡片將插入於此 -->
+                </div>
+                <p id="reference-empty" class="hidden text-center text-gray-500 py-4">此分類沒有提示詞。</p>
+                <p id="reference-no-results" class="hidden text-center text-gray-500 py-4">找不到符合搜尋條件的提示詞。</p>
+            </section>
+        </main>
+
+        <!-- 新增：頁尾版權聲明 -->
+        <footer class="mt-12 text-center text-sm text-gray-500 space-y-1">
+            <p>本網頁應用程式由 Hao 開發 | 提示詞內容由 台灣 Gemini AI Trainer 團隊共同提供</p>
+            <p>如有疑問或問題，請聯繫：<a href="mailto:greenstimorol@gmail.com" class="text-blue-500 hover:underline">greenstimorol@gmail.com</a></p>
+            <p>Copyright © 2025 Hao & GEG TAIWAN. All rights reserved.</p> <!-- 使用 2024 年 -->
+        </footer>
+
+    </div> <!-- container mx-auto p-4 md:p-8 -->
+
+    <!-- 彈出式視窗 (Modal) -->
+    <div id="prompt-modal" class="hidden fixed inset-0 z-50 overflow-y-auto" aria-labelledby="modal-title" role="dialog" aria-modal="true">
+        <div class="flex items-center justify-center min-h-screen p-4 text-center">
+            
+            <!-- Modal 背景遮罩 -->
+            <div id="modal-overlay" class="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" aria-hidden="true"></div>
+
+            <!-- Modal 內容 -->
+            <div class="relative inline-block bg-white rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:max-w-2xl sm:w-full">
+                <div class="bg-white p-6">
+                    <!-- 標頭和關閉按鈕 -->
+                    <div class="flex justify-between items-start mb-4">
+                        <div class="flex items-center flex-wrap">
+                            <span id="modal-number" class="flex-shrink-0 bg-gray-200 text-gray-700 text-sm font-semibold px-3 py-1 rounded-full mr-3">W-1</span>
+                            <!-- 修改：工具標籤 (Modal) - 調整尺寸與編號一致 -->
+                            <span id="modal-tool" class="hidden flex-shrink-0 text-sm font-semibold px-3 py-1 rounded-full mr-3"></span>
+                            <h3 class="text-xl font-semibold text-gray-900" id="modal-title">用途標題</h3>
+                        </div>
+                        <button id="modal-close-btn" type="button" class="text-gray-400 bg-transparent hover:bg-gray-200 hover:text-gray-900 rounded-lg text-sm p-1.5 ml-auto inline-flex items-center">
+                            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd"></path></svg>
+                        </button>
+                    </div>
+                    
+                    <!-- 提示詞內容 -->
+                    <div class="mb-6">
+                        <p class="text-sm font-semibold text-gray-500 mb-2">提示詞內容：</p>
+                        <div class="bg-gray-50 p-4 rounded-md max-h-64 overflow-y-auto">
+                            <p id="modal-prompt" class="text-gray-700 whitespace-pre-wrap"></p>
+                        </div>
+                    </div>
+
+                    <!-- 複製按鈕 -->
+                    <button id="modal-copy-btn" data-prompt-text="" class="copy-btn mt-auto w-full text-white font-bold py-2 px-4 rounded-md transition-colors duration-300">
+                        複製提示詞
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- Modal 結束 -->
+
+
+    <script>
+        // --- 設定區 ---
+        // 請將您從 Google Apps Script 部署後複製的網址貼在下方
+        const gasUrl = 'https://script.google.com/macros/s/AKfycbyx8kIPU6-ZAyoJ3G-HLv0u3Go2RYSNaFQjEyxai5yoRrINDPCJVoRFZGHMpw2IozmG/exec'; 
+        // --- 設定區結束 ---
+
+        document.addEventListener('DOMContentLoaded', () => {
+            
+            // DOM 元素
+            const tabsContainer = document.getElementById('tabs-container');
+            const loadingIndicator = document.getElementById('loading');
+            const errorMessageContainer = document.getElementById('error-message');
+            const errorTextElement = document.getElementById('error-text');
+            const contentArea = document.getElementById('content-area');
+            
+            const searchBar = document.getElementById('search-bar');
+            const workshopListContainer = document.getElementById('workshop-list');
+            const referenceListContainer = document.getElementById('reference-list');
+            
+            const workshopEmpty = document.getElementById('workshop-empty');
+            const referenceEmpty = document.getElementById('reference-empty');
+            const referenceNoResults = document.getElementById('reference-no-results');
+
+            // Modal DOM 元素
+            const modal = document.getElementById('prompt-modal');
+            const modalOverlay = document.getElementById('modal-overlay');
+            const modalCloseBtn = document.getElementById('modal-close-btn');
+            const modalNumber = document.getElementById('modal-number');
+            const modalTool = document.getElementById('modal-tool'); // 新增
+            const modalTitle = document.getElementById('modal-title');
+            const modalPrompt = document.getElementById('modal-prompt');
+            const modalCopyBtn = document.getElementById('modal-copy-btn');
+
+            // 全域變數
+            let organizedData = {}; // 儲存重組後的資料
+            let currentStage = '國小'; // 預設學習階段
+            let currentTab = 'Gemini';   // 預設主分頁
+
+            /* *** 工具顏色對應表 (依照使用者圖片) *** */
+            const toolColorMap = {
+                // 圖片 1: 一般 (灰色)
+                '一般對話': { bg: 'bg-gray-100', text: 'text-gray-800' }, // 淺灰底、深灰字
+                
+                // 圖片 2: Gem (藍色)
+                'Gem': { bg: 'bg-blue-100', text: 'text-blue-700' }, // 淺藍底、深藍字
+                
+                // 圖片 3: 引導式學習 (綠色)
+                '引導式學習': { bg: 'bg-green-100', text: 'text-green-700' }, // 淺綠底、深綠字
+
+                // 圖片 4: Deep Research (紅色)
+                'Deep Research': { bg: 'bg-red-100', text: 'text-red-700' }, // 淺紅底、深紅字
+                
+                // 圖片 5: Canvas (黃色)
+                'Canvas': { bg: 'bg-yellow-100', text: 'text-yellow-800' }, // 淺黃底、深黃字
+
+                // --- 其他標籤 (沿用此色系邏輯) ---
+                '圖像': { bg: 'bg-yellow-100', text: 'text-yellow-800' }, // 歸類到黃色
+                '影片': { bg: 'bg-red-100', text: 'text-red-700' },     // 歸類到紅色
+                '教學': { bg: 'bg-green-100', text: 'text-green-700' }, // 歸類到綠色
+                '行政': { bg: 'bg-blue-100', text: 'text-blue-700' },   // 歸類到藍色
+                
+                // 預設顏色
+                'default': { bg: 'bg-gray-100', text: 'text-gray-800' } 
+            };
+            
+            /* 取得工具顏色的輔助函式 (精確匹配) */
+            function getToolColors(toolName) {
+                if (toolName && toolColorMap[toolName]) {
+                    return toolColorMap[toolName];
+                }
+                return toolColorMap['default'];
+            }
+
+
+            // --- 搜尋功能 ---
+            searchBar.addEventListener('input', (e) => {
+// ... (此函式無變動) ...
+                const searchTerm = e.target.value.toLowerCase();
+                const referenceCards = document.querySelectorAll('#reference-list > .prompt-list-item');
+                let resultsFound = false;
+
+                referenceCards.forEach(card => {
+                    const purpose = card.dataset.purpose.toLowerCase();
+                    const promptText = card.dataset.prompt.toLowerCase();
+                    const tool = card.dataset.tool.toLowerCase(); // 新增
+                    const isVisible = purpose.includes(searchTerm) || promptText.includes(searchTerm) || tool.includes(searchTerm);
+                    
+                    if (isVisible) {
+                        card.style.display = 'block';
+                        resultsFound = true;
+                    } else {
+                        card.style.display = 'none';
+                    }
+                });
+
+                // 根據搜尋結果顯示或隱藏提示訊息
+                const hasReferenceItems = referenceCards.length > 0;
+                referenceNoResults.classList.toggle('hidden', resultsFound || !hasReferenceItems);
+                referenceEmpty.classList.toggle('hidden', hasReferenceItems);
+            });
+
+            // 頁面載入後執行的主要函式
+            async function fetchPrompts() {
+// ... (此函式無變動) ...
+                if (gasUrl === '在此貼上您部署後的 Apps Script 網址' || !gasUrl) {
+                    showError('請先在 index.html 檔案中設定您的 Google Apps Script 網址！');
+                    loadingIndicator.style.display = 'none';
+                    return;
+                }
+
+                try {
+                    const response = await fetch(gasUrl);
+                    if (!response.ok) throw new Error(`網路回應錯誤，狀態碼: ${response.status}`);
+                    const data = await response.json();
+                    
+                    if (data.error) throw new Error(`Apps Script 發生錯誤: ${data.error}`);
+                    
+                    // 解析並重組資料
+                    const organized = { "國小": {}, "國中": {}, "高中職": {} };
+                    
+                    data.sheets.forEach(sheet => {
+                        let stage = null;
+                        let tab = null;
+
+                        if (sheet.name.includes("國小")) stage = "國小";
+                        else if (sheet.name.includes("國中")) stage = "國中";
+                        else if (sheet.name.includes("高中職")) stage = "高中職";
+                        
+                        if (sheet.name.includes("Gemini")) tab = "Gemini";
+                        else if (sheet.name.includes("NotebookLM")) tab = "NotebookLM";
+
+                        if (stage && tab) {
+                            organized[stage][tab] = sheet.prompts;
+                        }
+                    });
+                    
+                    organizedData = organized; // 儲存重組後的資料
+                    
+                    loadingIndicator.style.display = 'none';
+                    contentArea.classList.remove('hidden'); // 顯示內容區域
+                    
+                    setupControls();
+                    setupModal(); // 設定 Modal 事件
+
+                } catch (error) {
+                    console.error('讀取提示詞時發生錯誤:', error);
+                    showError(error.message);
+                    loadingIndicator.style.display = 'none';
+                }
+            }
+
+            // 設定控制項
+            function setupControls() {
+// ... (此函式無變動) ...
+                const stageButtons = document.querySelectorAll('.stage-button');
+                const tabButtons = document.querySelectorAll('.tab-button');
+                
+                // 學習階段按鈕事件
+                stageButtons.forEach(button => {
+                    button.addEventListener('click', () => {
+                        currentStage = button.dataset.stage;
+                        
+                        // 更新學習階段按鈕 UI
+                        stageButtons.forEach(btn => {
+                            btn.classList.remove('bg-gray-700', 'text-white');
+                            if (!btn.classList.contains('bg-gray-200')) {
+                                btn.classList.add('bg-gray-200', 'text-gray-700');
+                            }
+                        });
+                        button.classList.remove('bg-gray-200', 'text-gray-700');
+                        button.classList.add('bg-gray-700', 'text-white');
+
+                        updateDisplay();
+                    });
+                });
+
+                // 主分頁按鈕事件
+                tabButtons.forEach(button => {
+                    // 根據分頁名稱決定顏色主題
+                    let hoverClass, activeTextClass;
+                    if (button.dataset.tab.toLowerCase().includes('notebooklm')) {
+                        hoverClass = 'hover:text-green-600';
+                        activeTextClass = 'text-green-600';
+                    } else {
+                        hoverClass = 'hover:text-blue-500';
+                        activeTextClass = 'text-blue-500';
+                    }
+                    button.className = `tab-button py-2 px-4 text-gray-600 font-semibold ${hoverClass} focus:outline-none transition-colors duration-200`;
+                    button.dataset.activeText = activeTextClass;
+
+                    button.addEventListener('click', () => {
+                        currentTab = button.dataset.tab;
+
+                        // 更新主分頁按鈕 UI
+                        tabButtons.forEach(btn => {
+                            btn.classList.remove('text-blue-500', 'text-green-600');
+                            if (!btn.classList.contains('text-gray-600')) {
+                               btn.classList.add('text-gray-600');
+                            }
+                        });
+                        button.classList.remove('text-gray-600');
+                        button.classList.add(button.dataset.activeText);
+
+                        updateDisplay();
+                    });
+                });
+
+                // --- 設定初始狀態 ---
+                // 預設啟用 "國小"
+                const initialStageButton = document.querySelector(`.stage-button[data-stage="${currentStage}"]`);
+                if (initialStageButton) {
+                    initialStageButton.classList.remove('bg-gray-200', 'text-gray-700');
+                    initialStageButton.classList.add('bg-gray-700', 'text-white');
+                }
+                
+                // 預設啟用 "Gemini"
+                const initialTabButton = document.querySelector(`.tab-button[data-tab="${currentTab}"]`);
+                if (initialTabButton) {
+                    initialTabButton.classList.remove('text-gray-600');
+                    initialTabButton.classList.add(initialTabButton.dataset.activeText);
+                }
+
+                // 初始載入內容
+                updateDisplay();
+            }
+
+            // 獨立的更新函式
+            function updateDisplay() {
+// ... (此函式無變動) ...
+                // 重置搜尋欄
+                searchBar.value = '';
+                referenceNoResults.classList.add('hidden');
+                
+                // 根據當前狀態取得提示詞
+                const prompts = organizedData[currentStage]?.[currentTab] || [];
+                // 組合一個名稱給 displayPrompts 用來判斷顏色
+                const logicalSheetName = `${currentTab} (${currentStage})`; 
+                
+                displayPrompts(prompts, logicalSheetName);
+            }
+            
+            // 設定 Modal 相關事件
+            function setupModal() {
+// ... (此函式無變動) ...
+                // 關閉 Modal
+                modalCloseBtn.addEventListener('click', closeModal);
+                modalOverlay.addEventListener('click', closeModal);
+                
+                // 複製按鈕 (使用 legacyCopy)
+                modalCopyBtn.addEventListener('click', (event) => {
+                    const buttonElement = event.currentTarget;
+                    const textToCopy = decodeURIComponent(buttonElement.getAttribute('data-prompt-text'));
+                    legacyCopy(textToCopy, buttonElement);
+                });
+            }
+
+            // 複製按鈕回饋
+            function showCopyFeedback(buttonElement) {
+// ... (此函式無變動) ...
+                buttonElement.textContent = '已複製！';
+                buttonElement.classList.add('copied-feedback');
+                const colorClass = buttonElement.dataset.colorClass || 'bg-blue-500';
+                buttonElement.classList.remove(colorClass);
+
+                setTimeout(() => {
+                    buttonElement.textContent = '複製提示詞';
+                    buttonElement.classList.remove('copied-feedback');
+                    buttonElement.classList.add(colorClass); // 加回原本的顏色
+                }, 1500);
+            }
+            
+            // 降級的複製方法 (for document.execCommand)
+            function legacyCopy(textToCopy, buttonElement) {
+// ... (此函式無變動) ...
+                const textArea = document.createElement('textarea');
+                textArea.value = textToCopy;
+                textArea.style.position = 'fixed';
+                textArea.style.top = '0';
+                textArea.style.left = '0';
+                textArea.style.opacity = '0';
+
+                document.body.appendChild(textArea);
+                textArea.focus();
+                textArea.select();
+                
+                try {
+                    document.execCommand('copy');
+                    showCopyFeedback(buttonElement);
+                } catch (err) {
+                    console.error('降級複製失敗:', err);
+                    alert('抱歉，複製失敗了。');
+                }
+                
+                document.body.removeChild(textArea);
+            }
+
+            // 開啟 Modal (已修改)
+            function openModal(data) {
+                modalNumber.textContent = data.number;
+                modalTitle.textContent = data.purpose;
+                modalPrompt.textContent = data.prompt;
+
+                // 修改：處理工具標籤的顏色和顯示 (Modal)
+                if (data.tool) {
+                    const { bg, text } = getToolColors(data.tool);
+                    modalTool.textContent = data.tool;
+                    // 重設 class 並套用新顏色 (已修正尺寸)
+                    modalTool.className = `flex-shrink-0 text-sm font-semibold px-3 py-1 rounded-full mr-3 ${bg} ${text}`;
+                    modalTool.classList.remove('hidden');
+                } else {
+                    modalTool.classList.add('hidden');
+                }
+                
+                // 設定複製按鈕
+                modalCopyBtn.setAttribute('data-prompt-text', encodeURIComponent(data.prompt));
+                
+                modalCopyBtn.classList.remove('bg-blue-500', 'bg-green-500', 'hover:bg-blue-600', 'hover:bg-green-600', 'copied-feedback');
+                modalCopyBtn.classList.add(data.colorClass, data.colorHoverClass);
+                modalCopyBtn.dataset.colorClass = data.colorClass; 
+                modalCopyBtn.textContent = '複製提示詞'; 
+
+                modal.classList.remove('hidden');
+            }
+
+            // 關閉 Modal
+            function closeModal() {
+// ... (此函式無變動) ...
+                modal.classList.add('hidden');
+            }
+
+            // 將提示詞資料顯示在畫面上
+            function displayPrompts(prompts, sheetName = '') {
+// ... (此函式無變動) ...
+                workshopListContainer.innerHTML = '';
+                referenceListContainer.innerHTML = '';
+
+                // 根據工作表名稱決定按鈕顏色
+                let colorTheme;
+                if (sheetName.toLowerCase().includes('notebooklm')) {
+                    colorTheme = {
+                        main: 'bg-green-500',
+                        hover: 'hover:bg-green-600'
+                    };
+                } else {
+                    colorTheme = {
+                        main: 'bg-blue-500',
+                        hover: 'hover:bg-blue-600'
+                    };
+                }
+
+                const workshopPrompts = prompts.filter(p => p.category === '認證');
+                const referencePrompts = prompts.filter(p => p.category === '參考');
+
+                renderCards(workshopListContainer, workshopPrompts, colorTheme, workshopEmpty);
+                renderCards(referenceListContainer, referencePrompts, colorTheme, referenceEmpty);
+                
+                addModalListeners();
+            }
+
+            // 輔助函式：渲染卡片 (表列式) (已修改)
+            function renderCards(container, prompts, colorTheme, emptyMessageElement) {
+                if (!prompts || prompts.length === 0) {
+                    emptyMessageElement.classList.remove('hidden');
+                    return;
+                }
+                emptyMessageElement.classList.add('hidden');
+
+                prompts.forEach((item) => {
+                    const card = document.createElement('div');
+                    // 注意：已在 <style> 中為 .prompt-list-item 加入 position: relative
+                    // 修改：移除 'flex justify-between items-center'
+                    card.className = 'prompt-card prompt-list-item bg-white p-4 rounded-lg shadow-sm border border-gray-200';
+                    
+                    // 將所有資料存在 data attribute
+                    card.dataset.number = item.number;
+                    card.dataset.purpose = item.purpose;
+                    card.dataset.prompt = item.prompt;
+                    card.dataset.tool = item.tool || '';
+                    card.dataset.colorClass = colorTheme.main;
+                    card.dataset.colorHoverClass = colorTheme.hover;
+
+                    // 修改：工具標籤 HTML (絕對定位與多色)
+                    let toolTagHtml = '';
+                    if (item.tool && item.tool.trim() !== '') {
+                        const { bg, text } = getToolColors(item.tool);
+                        // 使用絕對定位，放在右上角 (top-4 right-4 對應 p-4)
+                        toolTagHtml = `<span class="absolute top-4 right-4 text-xs font-semibold px-2.5 py-0.5 rounded-full ${bg} ${text}">${item.tool}</span>`;
+                    }
+
+                    card.innerHTML = `
+                        ${toolTagHtml} <!-- 標籤移到最外層 -->
+                        
+                        <!-- 修改：增加 pr-16 (或更多) 來避免文字被標籤遮住 -->
+                        <div class="flex-grow overflow-hidden pr-20"> 
+                            <div class="flex items-center mb-1 flex-wrap">
+                                ${item.number ? `<span class="flex-shrink-0 bg-gray-200 text-gray-700 text-xs font-semibold px-2 py-0.5 rounded-full mr-2">${item.number}</span>` : ''}
+                                <!-- 工具標籤已從此處移除 -->
+                                <h2 class="text-lg font-semibold text-gray-900 truncate">${item.purpose}</h2>
+                            </div>
+                            <p class="text-gray-500 text-sm line-clamp-2">${item.prompt}</p>
+                        </div>
+                        <!-- 移除向右箭頭 -->
+                    `;
+                    container.appendChild(card);
+                });
+            }
+
+            // 為列表項目加上 Modal 開啟事件
+            function addModalListeners() {
+// ... (此函式無變動) ...
+                document.querySelectorAll('.prompt-list-item').forEach(card => {
+                    card.addEventListener('click', () => {
+                        const itemData = card.dataset;
+                        openModal({
+                            number: itemData.number,
+                            purpose: itemData.purpose,
+                            prompt: itemData.prompt,
+                            tool: itemData.tool, // 新增
+                            colorClass: itemData.colorClass,
+                            colorHoverClass: itemData.colorHoverClass
+                        });
+                    });
+                });
+            }
+            
+            // 顯示錯誤訊息
+            function showError(message) {
+// ... (此函式無變動) ...
+                errorTextElement.textContent = message;
+                errorMessageContainer.classList.remove('hidden');
+                contentArea.classList.add('hidden'); // 隱藏內容區域
+            }
+
+            // 開始執行
+            fetchPrompts();
+        });
+    </script>
+</body>
+</html>
+
+
+
+
